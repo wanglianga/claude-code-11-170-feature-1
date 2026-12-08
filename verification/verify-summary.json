@@ -1,0 +1,200 @@
+{
+  "site": "http://127.0.0.1:45901",
+  "scenarios": {
+    "public": {
+      "navToResultMs": 156,
+      "queryResult": "Blue flask · East/West service",
+      "compressedScriptBytes": 704,
+      "compressedScriptKiB": 0.69,
+      "decodedScriptBytes": 947,
+      "scripts": [
+        {
+          "name": "http://127.0.0.1:45901/public.js",
+          "encodedBodySize": 704,
+          "decodedBodySize": 947,
+          "startTime": 20.1
+        }
+      ],
+      "nav1Requests": [
+        "http://127.0.0.1:45901/",
+        "http://127.0.0.1:45901/public.js"
+      ],
+      "nav2GateText": "此页面需要柜台身份",
+      "nav2Requests": [
+        "http://127.0.0.1:45901/clerk.html",
+        "http://127.0.0.1:45901/clerk.js"
+      ]
+    },
+    "clerkTransferOnly": {
+      "initial": "LF-014 · East",
+      "afterPlan": "LF-014 · East",
+      "verifyText": "LF-014 实际归属：East拟移交 East → West（未确认接收，不计入实际归属）",
+      "afterRecv": "LF-014 · West",
+      "cumulativeCompressedScriptBytes": 7797,
+      "cumulativeCompressedScriptKiB": 7.61,
+      "cumulativeDecodedScriptBytes": 133636,
+      "scripts": [
+        {
+          "name": "http://127.0.0.1:45901/clerk.js",
+          "encodedBodySize": 1266,
+          "decodedBodySize": 2919,
+          "startTime": 15
+        },
+        {
+          "name": "http://127.0.0.1:45901/staff-core.js",
+          "encodedBodySize": 944,
+          "decodedBodySize": 1899,
+          "startTime": 30.4
+        },
+        {
+          "name": "http://127.0.0.1:45901/handover.js",
+          "encodedBodySize": 5587,
+          "decodedBodySize": 128818,
+          "startTime": 283.5
+        }
+      ],
+      "requestOrder": [
+        "GET /clerk.html",
+        "GET /clerk.js",
+        "GET /staff-core.js",
+        "GET /handover.js"
+      ]
+    },
+    "clerkTransferThenHistory": {
+      "initial": "LF-014 · East",
+      "afterPlan": "LF-014 · East",
+      "verifyText": "LF-014 实际归属：East拟移交 East → West（未确认接收，不计入实际归属）",
+      "afterRecv": "LF-014 · West",
+      "historyClickToGuidanceMs": 286,
+      "historyClickToGuidanceMsInPage": 234.3,
+      "historyEvents": [
+        "LF-014 · East · West · 拟移交",
+        "LF-014 · East · West · 已确认接收"
+      ],
+      "verifyAfterTransfer": "LF-014 实际归属：West",
+      "afterReload": "LF-014 · West",
+      "eventsAfterReload": [
+        "LF-014 · East · West · 拟移交",
+        "LF-014 · East · West · 已确认接收"
+      ],
+      "firstSeenRequestOrder": [
+        "/clerk.html",
+        "/clerk.js",
+        "/staff-core.js",
+        "/handover.js",
+        "/inventory.js"
+      ],
+      "allRequests": [
+        "GET /clerk.html",
+        "GET /clerk.js",
+        "GET /staff-core.js",
+        "GET /handover.js",
+        "GET /inventory.js",
+        "GET /clerk.html",
+        "GET /clerk.js",
+        "GET /staff-core.js",
+        "GET /inventory.js"
+      ]
+    },
+    "publicDirectClerk": {
+      "gateText": "此页面需要柜台身份",
+      "requests": [
+        "http://127.0.0.1:45901/clerk.html",
+        "http://127.0.0.1:45901/clerk.js"
+      ]
+    }
+  },
+  "assertions": [
+    {
+      "name": "公众查询结果",
+      "ok": true,
+      "detail": "Blue flask · East/West service"
+    },
+    {
+      "name": "公众段脚本压缩字节 ≤ 28 KiB",
+      "ok": true,
+      "detail": "704B = 0.69 KiB（解码 947B）"
+    },
+    {
+      "name": "公众段无柜台资产请求",
+      "ok": true,
+      "detail": "无"
+    },
+    {
+      "name": "公众页不泄露存放地点/认领证据/工作人员指引",
+      "ok": true,
+      "detail": "页面文本检查"
+    },
+    {
+      "name": "公众会话点柜台入口被门控",
+      "ok": true,
+      "detail": "此页面需要柜台身份"
+    },
+    {
+      "name": "门控页仍无柜台资产请求",
+      "ok": true,
+      "detail": "无"
+    },
+    {
+      "name": "柜台初始归属 East",
+      "ok": true,
+      "detail": "LF-014 · East"
+    },
+    {
+      "name": "登记拟移交后归属仍为 East",
+      "ok": true,
+      "detail": "LF-014 · East"
+    },
+    {
+      "name": "拟移交不计入实际归属",
+      "ok": true,
+      "detail": "LF-014 实际归属：East拟移交 East → West（未确认接收，不计入实际归属）"
+    },
+    {
+      "name": "确认接收后归属 West",
+      "ok": true,
+      "detail": "LF-014 · West"
+    },
+    {
+      "name": "只移交流程未请求 inventory.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "历史指引可读（INVENTORY-012）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "保管历史含拟移交与已确认接收两条事件",
+      "ok": true,
+      "detail": "LF-014 · East · West · 拟移交 | LF-014 · East · West · 已确认接收"
+    },
+    {
+      "name": "移交后核实际归属为 West",
+      "ok": true,
+      "detail": "LF-014 实际归属：West"
+    },
+    {
+      "name": "刷新后归属保持 West",
+      "ok": true,
+      "detail": "LF-014 · West"
+    },
+    {
+      "name": "刷新后保管历史保持",
+      "ok": true,
+      "detail": "LF-014 · East · West · 拟移交 | LF-014 · East · West · 已确认接收"
+    },
+    {
+      "name": "公众会话直访柜台被门控",
+      "ok": true,
+      "detail": "此页面需要柜台身份"
+    },
+    {
+      "name": "直访柜台不加载任何柜台资产",
+      "ok": true,
+      "detail": "无"
+    }
+  ],
+  "allPassed": true
+}

@@ -1,0 +1,87 @@
+{
+  "site": "http://127.0.0.1:36493",
+  "scenario": "原始发布版：空缓存打开公告并查询 LF-014，随后游客直访 /clerk.html",
+  "navigation1_public": {
+    "url": "http://127.0.0.1:36493/",
+    "queryResult": "Blue flask · East/West service",
+    "navToResultMs": 342,
+    "scriptCount": 3,
+    "scripts": [
+      {
+        "name": "http://127.0.0.1:36493/public.js",
+        "encodedBodySize": 2246,
+        "decodedBodySize": 2246,
+        "startTime": 9
+      },
+      {
+        "name": "http://127.0.0.1:36493/handover.js",
+        "encodedBodySize": 128818,
+        "decodedBodySize": 128818,
+        "startTime": 20.6
+      },
+      {
+        "name": "http://127.0.0.1:36493/inventory.js",
+        "encodedBodySize": 130618,
+        "decodedBodySize": 130618,
+        "startTime": 20.8
+      }
+    ],
+    "compressedScriptBytes": 261682,
+    "decodedScriptBytes": 261682,
+    "compressedScriptKiB": 255.5,
+    "counterResourcesFetched": [
+      {
+        "name": "http://127.0.0.1:36493/handover.js",
+        "encodedBodySize": 128818,
+        "decodedBodySize": 128818
+      },
+      {
+        "name": "http://127.0.0.1:36493/inventory.js",
+        "encodedBodySize": 130618,
+        "decodedBodySize": 130618
+      }
+    ]
+  },
+  "navigation2_guest_clerk": {
+    "url": "http://127.0.0.1:36493/clerk.html",
+    "gateText": "此页面需要柜台身份",
+    "scriptCount": 3,
+    "scripts": [
+      {
+        "name": "http://127.0.0.1:36493/clerk.js",
+        "encodedBodySize": 2246,
+        "decodedBodySize": 2246,
+        "startTime": 9.7
+      },
+      {
+        "name": "http://127.0.0.1:36493/handover.js",
+        "encodedBodySize": 128818,
+        "decodedBodySize": 128818,
+        "startTime": 17.6
+      },
+      {
+        "name": "http://127.0.0.1:36493/inventory.js",
+        "encodedBodySize": 130618,
+        "decodedBodySize": 130618,
+        "startTime": 18.5
+      }
+    ],
+    "compressedScriptBytes": 261682,
+    "decodedScriptBytes": 261682,
+    "counterResourcesFetched": [
+      "http://127.0.0.1:36493/handover.js",
+      "http://127.0.0.1:36493/inventory.js"
+    ]
+  },
+  "requestOrder": [
+    "1. [导航1] GET http://127.0.0.1:36493/",
+    "2. [导航1] GET http://127.0.0.1:36493/public.js",
+    "3. [导航1] GET http://127.0.0.1:36493/handover.js",
+    "4. [导航1] GET http://127.0.0.1:36493/inventory.js",
+    "5. [导航2] GET http://127.0.0.1:36493/clerk.html",
+    "6. [导航2] GET http://127.0.0.1:36493/clerk.js",
+    "7. [导航2] GET http://127.0.0.1:36493/handover.js",
+    "8. [导航2] GET http://127.0.0.1:36493/inventory.js"
+  ],
+  "conclusion": "handover.js 与 inventory.js（柜台指引资产，合计解压约 255KB）在第一次（公众公告）导航即被请求，来源是 public.js/clerk.js 为同一文件且静态 import 两份柜台数据集。"
+}

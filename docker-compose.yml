@@ -1,0 +1,6 @@
+services:
+  lostfound:
+    build: .
+    ports:
+      - "8000:8000"
+    # 公众公告 http://localhost:8000/ ，柜台 http://localhost:8000/clerk.html
