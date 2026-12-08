@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>封包见证 · LF-014 / S13</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font: 16px/1.55 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+         margin: 0; color: #182536; background: #f4f7fa; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 20px 18px 56px; }
+  .crumbs { font-size: 14px; color: #4a5b70; margin-bottom: 6px; }
+  .crumbs a { color: #173e73; }
+  h1 { font-size: 26px; margin: 4px 0 14px; }
+  h2 { font-size: 19px; margin: 0 0 8px; }
+  h3 { font-size: 17px; margin: 0; }
+  section.card { background: #fff; border: 1px solid #a4b3c6; border-radius: 10px;
+                 padding: 16px 18px; margin: 14px 0; box-shadow: 0 1px 2px rgba(20,40,70,.05); }
+  .hint { color: #44566c; font-size: 14.5px; margin: 6px 0 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { display: inline-flex; align-items: baseline; gap: 8px; border-radius: 999px;
+          padding: 7px 14px; font-size: 15px; border: 1.5px solid; }
+  .chip b { font-size: 18px; letter-spacing: .5px; }
+  .chip-bag { background: #eef4fb; border-color: #2f6db3; color: #173e73; }
+  .chip-seal { background: #fdf3e7; border-color: #c97a2b; color: #8a4b12; }
+  .chip-seal.sealed-new { background: #eef8f0; border-color: #2e8b57; color: #1d6b41; }
+  .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 680px) { .slots { grid-template-columns: 1fr; } }
+  .slot { border: 1px dashed #93a5bb; border-radius: 8px; padding: 12px; background: #f8fafc; }
+  .slot.confirmed { border-style: solid; border-color: #2e8b57; background: #f1f9f3; }
+  .slot label { display: block; font-size: 14px; color: #33475f; margin-bottom: 6px; }
+  input[type=text] { font: inherit; padding: 7px 10px; border: 1px solid #93a5bb; border-radius: 6px;
+                     width: 100%; max-width: 320px; background: #fff; }
+  input[type=text]:disabled { background: #eef2f6; color: #33475f; }
+  button { font: inherit; cursor: pointer; border-radius: 7px; border: 1px solid #2f6db3;
+           background: #2f6db3; color: #fff; padding: 8px 16px; margin: 6px 6px 0 0; }
+  button.ghost { background: #fff; color: #2f6db3; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.confirm-ok { background: #2e8b57; border-color: #2e8b57; }
+  .slot-state { margin: 8px 0 0; font-size: 14px; min-height: 22px; color: #44566c; }
+  .slot.confirmed .slot-state { color: #1d6b41; font-weight: 600; }
+  .form-msg { min-height: 24px; margin: 10px 0 0; font-weight: 600; color: #b3261e; }
+  .form-msg.ok { color: #1d6b41; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+  output.status { display: block; flex-basis: 100%; color: #173e73; font-weight: 600; margin-top: 4px; }
+  .contents[hidden], .receipt[hidden] { display: none; }
+  .item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 12px 0; }
+  .item-card { display: flex; flex-direction: column; align-items: stretch; text-align: left;
+               background: #fff; border: 1.5px solid #a4b3c6; border-radius: 10px; padding: 10px;
+               color: #182536; margin: 0; }
+  .item-card:hover { border-color: #2f6db3; box-shadow: 0 3px 10px rgba(31, 78, 130, .18); }
+  .thumb-wrap { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden;
+                background: #e9eef4; display: flex; align-items: center; justify-content: center; }
+  .thumb { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; font-size: 13.5px; }
+  .item-meta b { font-size: 15px; }
+  .marker-dot { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.25); display: inline-block; }
+  .item-meta code { background: #eef2f7; padding: 1px 6px; border-radius: 4px; font-size: 12.5px; }
+  .open-hint { flex-basis: 100%; color: #173e73; font-weight: 600; margin-top: 2px; }
+  .contents-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+  .marker-sheet { font-size: 14px; color: #173e73; margin-left: 4px; }
+  .attribution-note { background: #fff8ec; border: 1px solid #e3c08a; border-radius: 8px;
+                      padding: 10px 12px; font-size: 14.5px; margin: 12px 0 0; }
+  .receipt { border-left: 5px solid #2e8b57; }
+  .receipt.resealed { border-left-color: #c97a2b; background: #fffdf8; }
+  .receipt p { margin: 7px 0; }
+  .btn-link { display: inline-block; margin-top: 8px; background: #2f6db3; color: #fff !important;
+              text-decoration: none; border-radius: 7px; padding: 8px 16px; font-weight: 600; }
+  .btn-link:hover { background: #245a99; }
+  ul.records { list-style: none; padding: 0; margin: 8px 0 0; }
+  ul.records li { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+  ul.records li:last-child { border-bottom: none; }
+  ul.records li.empty { color: #6b7a8d; }
+  .gate { max-width: 640px; margin: 60px auto; background: #fff; border: 1px solid #a4b3c6;
+          border-radius: 10px; padding: 26px 28px; }
+  dialog { border: 1px solid #a4b3c6; border-radius: 12px; padding: 16px; max-width: 92vw;
+           box-shadow: 0 18px 60px rgba(10, 30, 60, .35); }
+  dialog::backdrop { background: rgba(15, 28, 45, .55); }
+  .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  #photo-detail { display: block; width: min(560px, 80vw); height: auto; margin: 10px auto 6px;
+                  image-rendering: auto; border: 1px solid #d4dde8; border-radius: 6px; background: #eee; }
+  .photo-meta { font-size: 13px; color: #44566c; margin: 6px 2px 0; word-break: break-all; }
+  .footer-note { font-size: 13px; color: #6b7a8d; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module" src="/seal.js"></script>
+</body>
+</html>

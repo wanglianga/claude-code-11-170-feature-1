@@ -1,0 +1,911 @@
+{
+  "question": "170-1 封包见证",
+  "generatedAt": "2026-12-08T16:19:38.282Z",
+  "site": "http://127.0.0.1:37471",
+  "browser": {
+    "engine": "playwright-chromium",
+    "version": "159.0.8154.6",
+    "isolation": "每场景全新 BrowserContext（空缓存/空 sessionStorage）+ 隔离 Chromium 冷启"
+  },
+  "budget": {
+    "requirement": "隔离 Chromium 冷开，从进入页面到四件预览稳定，累计实际取得的图片响应体 ≤ 20 KiB；见证通过前不得请求任何携带内件内容的图片",
+    "limitBytes": 20480,
+    "measuredPreviewImageBodyBytes": 584,
+    "measuredPreviewKiB": 0.57,
+    "pass": true
+  },
+  "segments": {
+    "beforeWitnessPrefetch": {
+      "fixedApp": {
+        "imageRequests": 0,
+        "imageBodyBytes": 0,
+        "note": "冷开 /seal.html → seal.js →（身份通过后）staff-core.js；见证表单阶段不创建任何内件 <img>、无 fetch 图片、无 preload。S1/S2 重复签阶段实测图片请求 0。"
+      },
+      "originalFixture": {
+        "imageRequests": 1,
+        "imageBodyBytes": 57803,
+        "detail": [
+          {
+            "path": "/photo/C.png",
+            "rtype": "fetch",
+            "bodyBytes": 57803
+          }
+        ],
+        "note": "附件 dist/app.js 顶层无条件 fetch('/photo/C.png')，见证完成前就取得 C 原图 57803B。"
+      }
+    },
+    "openRenderPreviews": {
+      "fixedApp": {
+        "batch": "GET /seal/thumb/A.png + B + C + D（见证通过后同一批插入 DOM）",
+        "requestCount": 4,
+        "imageBodyBytes": 584,
+        "kiB": 0.57,
+        "perFileBytes": 146,
+        "rendered": "4 × 72×54 纯色可核标记（主色与 sheet.png 色带 A-D 一致，canvas 主色占比 100%）",
+        "coldEnterToStableMs": 1242,
+        "openClickToStableMs": 556
+      },
+      "originalFixture": {
+        "batch": "GET /photo/A.png + B + C + D（四张 160×120 完整原图同时入网格）",
+        "requestCount": 4,
+        "imageBodyBytes": 231212,
+        "kiB": 225.79,
+        "perFileBytes": 57803,
+        "note": "清点视图直接用原图当缩略，四张原图一起占用柜台链路。"
+      }
+    },
+    "viewOriginalOnDemand": {
+      "fixedApp": {
+        "trigger": "柜台点击某一件卡片（S3 仅点 C）",
+        "request": "GET /seal/photo/C.png",
+        "imageBodyBytes": 57803,
+        "dimensions": "160×120",
+        "sha256": "c067bf60561b77f885f97d81264abfcc7d415b80abca3d6ea58a8f84ca1c50e0",
+        "pixelFingerprint": {
+          "w": 160,
+          "h": 120,
+          "fnv1aRgb": 849415901,
+          "avg": [
+            127,
+            128,
+            127
+          ],
+          "distinct": 19187,
+          "rendered": {
+            "w": 560,
+            "h": 421
+          },
+          "dialogOpen": true
+        },
+        "otherOriginalsRequested": 0,
+        "clickToStableMs": 67
+      },
+      "originalFixture": {
+        "note": "原图在开封批次已全部下载（含 C 的预取与网格两次），点击 C 的对话框复用已加载资源，未产生新的网络响应；浪费在开封前/开封时已经发生。",
+        "totalImageLikeBodyBytes": 289015,
+        "countByPath": {
+          "/photo/C.png": 2,
+          "/photo/B.png": 1,
+          "/photo/A.png": 1,
+          "/photo/D.png": 1
+        }
+      }
+    },
+    "leaveWithoutOriginal": {
+      "fixedApp": {
+        "extraImageRequests": 0,
+        "extraImageBodyBytes": 0,
+        "note": "S2 点击“清点完毕·离开”后仅写保管记录与办理小结，不请求任何图片；全程只有 4 张缩略。"
+      }
+    },
+    "reseal": {
+      "fixedApp": {
+        "extraImageRequests": 0,
+        "extraImageBodyBytes": 0,
+        "persistence": "重封 S14 事件写入 sessionStorage 只追加日志；刷新后 seal.js 读取最新 seal 事件恢复 S14·四件待归属；/clerk.html 保管历史同日志可见。"
+      }
+    }
+  },
+  "scenarios": {
+    "gate": {
+      "gateText": " 封包见证 · 需要柜台身份 封包见证是柜台办理动作，沿用柜台页的本地角色模拟（无真实账号）。 在浏览器控制台执行 sessionStorage.setItem('user','clerk') 后刷新， 或直接点击下方按钮以柜台演练身份进入本页。 以柜台演练身份进入 返回多站失物公告 · 柜台交接 ",
+      "requests": [
+        "/seal.html",
+        "/seal.js",
+        "/seal.html",
+        "/seal.js",
+        "/staff-core.js"
+      ]
+    },
+    "duplicate": {
+      "coldToBlockedMs": 336,
+      "message": "两位见证人不能为同一人：“W-01 林岚”在两个见证位重复签署无效。袋 LF-014 / 封签 S13 保持封闭，未展示任何内件。",
+      "imageResponses": [],
+      "sealRequests": [],
+      "duplicateAuditEvent": {
+        "id": "LF-014",
+        "type": "seal",
+        "at": "2026-12-08T16:19:34.139Z",
+        "kind": "duplicate-reject",
+        "bag": "LF-014",
+        "seal": "S13",
+        "duplicateName": "W-01 林岚",
+        "status": "同一见证重复签被拦截"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    "previewLeave": {
+      "coldEnterToStableMs": 1242,
+      "openClickToStableMs": 556,
+      "checkpoints": [
+        {
+          "label": "entered",
+          "ms": 337
+        },
+        {
+          "label": "open-click",
+          "ms": 552
+        },
+        {
+          "label": "previews-stable",
+          "ms": 1108
+        },
+        {
+          "label": "leave-click",
+          "ms": 1212
+        }
+      ],
+      "budget": {
+        "limitBytes": 20480,
+        "previewImageBodyBytes": 584,
+        "previewKiB": 0.57,
+        "pass": true
+      },
+      "thumbBatch": [
+        {
+          "path": "/seal/thumb/A.png",
+          "status": 200,
+          "bodyBytes": 146,
+          "sha256": "90eee04628f4fda0444a2c925a77638b0de1e42dc61bf6d75438aebd937a3b46",
+          "responseOffsetMs": 660
+        },
+        {
+          "path": "/seal/thumb/B.png",
+          "status": 200,
+          "bodyBytes": 146,
+          "sha256": "787c1de56a4f4604757dbc5f017643b3388b4a03bdd7239324e521a92f8a613a",
+          "responseOffsetMs": 663
+        },
+        {
+          "path": "/seal/thumb/C.png",
+          "status": 200,
+          "bodyBytes": 146,
+          "sha256": "59609230f0c4fbc3490d4ae4cfdc6b6120ad1a828090424e935440991409be68",
+          "responseOffsetMs": 668
+        },
+        {
+          "path": "/seal/thumb/D.png",
+          "status": 200,
+          "bodyBytes": 146,
+          "sha256": "2adfc42a2a20f80bf05e14fbe50ff8efc663a84215e861a1f072c118b0c08b11",
+          "responseOffsetMs": 658
+        }
+      ],
+      "thumbRender": [
+        {
+          "item": "A",
+          "complete": true,
+          "natural": {
+            "w": 72,
+            "h": 54
+          },
+          "rendered": {
+            "w": 189,
+            "h": 141.8
+          },
+          "dominant": "#b45535",
+          "dominantRatio": 1,
+          "distinctColors": 1,
+          "avg": [
+            180,
+            85,
+            53
+          ]
+        },
+        {
+          "item": "B",
+          "complete": true,
+          "natural": {
+            "w": 72,
+            "h": 54
+          },
+          "rendered": {
+            "w": 189,
+            "h": 141.8
+          },
+          "dominant": "#196079",
+          "dominantRatio": 1,
+          "distinctColors": 1,
+          "avg": [
+            25,
+            96,
+            121
+          ]
+        },
+        {
+          "item": "C",
+          "complete": true,
+          "natural": {
+            "w": 72,
+            "h": 54
+          },
+          "rendered": {
+            "w": 189,
+            "h": 141.8
+          },
+          "dominant": "#547c42",
+          "dominantRatio": 1,
+          "distinctColors": 1,
+          "avg": [
+            84,
+            124,
+            66
+          ]
+        },
+        {
+          "item": "D",
+          "complete": true,
+          "natural": {
+            "w": 72,
+            "h": 54
+          },
+          "rendered": {
+            "w": 189,
+            "h": 141.8
+          },
+          "dominant": "#b6852c",
+          "dominantRatio": 1,
+          "distinctColors": 1,
+          "avg": [
+            182,
+            133,
+            44
+          ]
+        }
+      ],
+      "thumbResourceTiming": [
+        {
+          "path": "/seal/thumb/A.png",
+          "startTime": 576.9,
+          "responseEnd": 657.9,
+          "encodedBodySize": 146,
+          "decodedBodySize": 146
+        },
+        {
+          "path": "/seal/thumb/B.png",
+          "startTime": 577,
+          "responseEnd": 657.2,
+          "encodedBodySize": 146,
+          "decodedBodySize": 146
+        },
+        {
+          "path": "/seal/thumb/D.png",
+          "startTime": 577.1,
+          "responseEnd": 656.3,
+          "encodedBodySize": 146,
+          "decodedBodySize": 146
+        },
+        {
+          "path": "/seal/thumb/C.png",
+          "startTime": 577.1,
+          "responseEnd": 658.9,
+          "encodedBodySize": 146,
+          "decodedBodySize": 146
+        }
+      ],
+      "requestTimeline": [
+        {
+          "ms": 3,
+          "method": "GET",
+          "path": "/seal.html",
+          "type": "document"
+        },
+        {
+          "ms": 20,
+          "method": "GET",
+          "path": "/seal.js",
+          "type": "script"
+        },
+        {
+          "ms": 33,
+          "method": "GET",
+          "path": "/staff-core.js",
+          "type": "script"
+        },
+        {
+          "ms": 602,
+          "method": "GET",
+          "path": "/seal/thumb/A.png",
+          "type": "image"
+        },
+        {
+          "ms": 602,
+          "method": "GET",
+          "path": "/seal/thumb/B.png",
+          "type": "image"
+        },
+        {
+          "ms": 602,
+          "method": "GET",
+          "path": "/seal/thumb/C.png",
+          "type": "image"
+        },
+        {
+          "ms": 602,
+          "method": "GET",
+          "path": "/seal/thumb/D.png",
+          "type": "image"
+        }
+      ],
+      "receiptText": "办理小结 · 已完成清点并离开 袋号 LF-014 / 封签 S13 已经两位不同见证人开封， 四件缩略标记（A #b45535、B #196079、C #547c42、D #b6852c）均已预览稳定。 本次办理未打开任何完整原图（viewedOriginals = 无）。 四件内物仍为 待归属；开封与离开均不构成领取或归属转移。 返回柜台交接 / 保管历史 →",
+      "sealEvents": [
+        {
+          "id": "LF-014",
+          "type": "seal",
+          "at": "2026-12-08T16:19:34.856Z",
+          "kind": "duplicate-reject",
+          "bag": "LF-014",
+          "seal": "S13",
+          "duplicateName": "W-01 林岚",
+          "status": "同一见证重复签被拦截"
+        },
+        {
+          "id": "LF-014",
+          "type": "seal",
+          "at": "2026-12-08T16:19:34.956Z",
+          "kind": "open",
+          "bag": "LF-014",
+          "seal": "S13",
+          "witnesses": [
+            {
+              "slot": 1,
+              "name": "W-01 林岚"
+            },
+            {
+              "slot": 2,
+              "name": "W-02 周彻"
+            }
+          ],
+          "items": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "status": "封包见证开封"
+        },
+        {
+          "id": "LF-014",
+          "type": "seal",
+          "at": "2026-12-08T16:19:35.606Z",
+          "kind": "leave",
+          "bag": "LF-014",
+          "seal": "S13",
+          "witnesses": [
+            {
+              "slot": 1,
+              "name": "W-01 林岚"
+            },
+            {
+              "slot": 2,
+              "name": "W-02 周彻"
+            }
+          ],
+          "thumbnails": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "originalsViewed": [],
+          "status": "清点后离开（未打开原图）"
+        }
+      ],
+      "screenshot": "verification/shots/02-four-previews.png"
+    },
+    "cOriginalReseal": {
+      "cClickToStableMs": 67,
+      "previewBytes": 584,
+      "cEntry": {
+        "path": "/seal/photo/C.png",
+        "status": 200,
+        "bodyBytes": 57803,
+        "sha256": "c067bf60561b77f885f97d81264abfcc7d415b80abca3d6ea58a8f84ca1c50e0"
+      },
+      "cFingerprint": {
+        "w": 160,
+        "h": 120,
+        "fnv1aRgb": 849415901,
+        "avg": [
+          127,
+          128,
+          127
+        ],
+        "distinct": 19187,
+        "rendered": {
+          "w": 560,
+          "h": 421
+        },
+        "dialogOpen": true
+      },
+      "cGolden": {
+        "w": 160,
+        "h": 120,
+        "fnv1aRgb": 849415901,
+        "avg": [
+          127,
+          128,
+          127
+        ],
+        "distinct": 19187
+      },
+      "cResourceTiming": [
+        {
+          "startTime": 1112.5,
+          "responseEnd": 1133.3,
+          "encodedBodySize": 57803,
+          "decodedBodySize": 57803
+        }
+      ],
+      "photoRequests": [
+        {
+          "path": "/seal/photo/C.png",
+          "bodyBytes": 57803,
+          "sha256": "c067bf60561b77f885f97d81264abfcc7d415b80abca3d6ea58a8f84ca1c50e0"
+        }
+      ],
+      "resealText": "已重封 · 封签 S14 袋号 LF-014 ：封签由 S13 更换为 S14 （两位见证人清点确认后执行重封）。 开封见证：见证1 W-01 林岚 + 见证2 W-02 周彻。 四件内物归属：A（#b45535 · 待归属）、B（#196079 · 待归属）、C（#547c42 · 待归属）、D（#b6852c · 待归属） —— 全部仍为 待归属。 LF-014 的开封（S13）与重封（S14）都只是见证/保管动作， 不代表任何人有权领走；本视图不提供领取或出库操作，归属以柜台“已确认接收”记录为准。 查看柜台保管历史 →",
+      "restoredText": "案件状态已从保管记录恢复 袋号 LF-014 ：封签由 S13 更换为 S14 （刷新/重开页面后依据只追加保管日志恢复）。 开封见证：见证1 W-01 林岚 + 见证2 W-02 周彻。 四件内物归属：A（#b45535 · 待归属）、B（#196079 · 待归属）、C（#547c42 · 待归属）、D（#b6852c · 待归属） —— 全部仍为 待归属。 LF-014 的开封（S13）与重封（S14）都只是见证/保管动作， 不代表任何人有权领走；本视图不提供领取或出库操作，归属以柜台“已确认接收”记录为准。 查看柜台保管历史 →",
+      "recordsAfterReload": [
+        "[2026-12-08 16:19:36] 封包见证开封 · 袋 LF-014 · 封签 S13 · 两位不同见证人：见证1 W-01 林岚 + 见证2 W-02 周彻（开封后展示四件缩略，内物待归属）",
+        "[2026-12-08 16:19:36] 核原图 · 袋 LF-014 · 封签 S13 · 仅打开内件 C 完整原图（160×120，57803B）",
+        "[2026-12-08 16:19:36] 重封 · 袋 LF-014 · S13 → S14 · 四件（A:待归属、B:待归属、C:待归属、D:待归属）仍待归属；开封/重封均不产生领取权"
+      ],
+      "clerkHistoryLines": [
+        "封包见证开封 · 袋 LF-014 · 封签 S13 · 两位不同见证人：见证1 W-01 林岚 + 见证2 W-02 周彻（开封后展示四件缩略，内物待归属）",
+        "核原图 · 袋 LF-014 · 封签 S13 · 仅打开内件 C 完整原图（160×120，57803B）",
+        "重封 · 袋 LF-014 · S13 → S14 · 四件（A:待归属、B:待归属、C:待归属、D:待归属）仍待归属；开封/重封均不产生领取权"
+      ],
+      "sealEventsBeforeReload": [
+        {
+          "id": "LF-014",
+          "type": "seal",
+          "at": "2026-12-08T16:19:36.227Z",
+          "kind": "open",
+          "bag": "LF-014",
+          "seal": "S13",
+          "witnesses": [
+            {
+              "slot": 1,
+              "name": "W-01 林岚"
+            },
+            {
+              "slot": 2,
+              "name": "W-02 周彻"
+            }
+          ],
+          "items": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "status": "封包见证开封"
+        },
+        {
+          "id": "LF-014",
+          "type": "seal",
+          "at": "2026-12-08T16:19:36.802Z",
+          "kind": "view-original",
+          "bag": "LF-014",
+          "seal": "S13",
+          "item": "C",
+          "naturalWidth": 160,
+          "naturalHeight": 120,
+          "photoBytes": 57803,
+          "sha256": "c067bf60561b77f885f97d81264abfcc7d415b80abca3d6ea58a8f84ca1c50e0",
+          "status": "核原图 C"
+        },
+        {
+          "id": "LF-014",
+          "type": "seal",
+          "at": "2026-12-08T16:19:36.989Z",
+          "kind": "reseal",
+          "bag": "LF-014",
+          "oldSeal": "S13",
+          "newSeal": "S14",
+          "witnesses": [
+            {
+              "slot": 1,
+              "name": "W-01 林岚"
+            },
+            {
+              "slot": 2,
+              "name": "W-02 周彻"
+            }
+          ],
+          "items": [
+            {
+              "id": "A",
+              "marker": "#b45535",
+              "attribution": "待归属"
+            },
+            {
+              "id": "B",
+              "marker": "#196079",
+              "attribution": "待归属"
+            },
+            {
+              "id": "C",
+              "marker": "#547c42",
+              "attribution": "待归属"
+            },
+            {
+              "id": "D",
+              "marker": "#b6852c",
+              "attribution": "待归属"
+            }
+          ],
+          "status": "重封 S14 · 四件待归属"
+        }
+      ],
+      "requestTimeline": [
+        {
+          "ms": 3,
+          "method": "GET",
+          "path": "/seal.html",
+          "type": "document"
+        },
+        {
+          "ms": 19,
+          "method": "GET",
+          "path": "/seal.js",
+          "type": "script"
+        },
+        {
+          "ms": 35,
+          "method": "GET",
+          "path": "/staff-core.js",
+          "type": "script"
+        },
+        {
+          "ms": 580,
+          "method": "GET",
+          "path": "/seal/thumb/A.png",
+          "type": "image"
+        },
+        {
+          "ms": 580,
+          "method": "GET",
+          "path": "/seal/thumb/B.png",
+          "type": "image"
+        },
+        {
+          "ms": 580,
+          "method": "GET",
+          "path": "/seal/thumb/C.png",
+          "type": "image"
+        },
+        {
+          "ms": 580,
+          "method": "GET",
+          "path": "/seal/thumb/D.png",
+          "type": "image"
+        },
+        {
+          "ms": 1116,
+          "method": "GET",
+          "path": "/seal/photo/C.png",
+          "type": "image"
+        },
+        {
+          "ms": 1448,
+          "method": "GET",
+          "path": "/seal.html",
+          "type": "document"
+        },
+        {
+          "ms": 1470,
+          "method": "GET",
+          "path": "/seal.js",
+          "type": "script"
+        },
+        {
+          "ms": 1484,
+          "method": "GET",
+          "path": "/staff-core.js",
+          "type": "script"
+        },
+        {
+          "ms": 1932,
+          "method": "GET",
+          "path": "/clerk.html",
+          "type": "document"
+        },
+        {
+          "ms": 1949,
+          "method": "GET",
+          "path": "/clerk.js",
+          "type": "script"
+        },
+        {
+          "ms": 1960,
+          "method": "GET",
+          "path": "/staff-core.js",
+          "type": "script"
+        },
+        {
+          "ms": 2228,
+          "method": "GET",
+          "path": "/inventory.js",
+          "type": "script"
+        }
+      ]
+    }
+  },
+  "assertions": [
+    {
+      "name": "S0 游客打开封包页显示柜台身份门控",
+      "ok": true,
+      "detail": " 封包见证 · 需要柜台身份 封包见证是柜台办理动作，沿用柜台页的本地角色模拟（无真实账号）。 在浏览器控制台执行 sessionStorage.setItem('user','clerk') 后刷新， 或直接点击下方按钮以柜台演练身份进入"
+    },
+    {
+      "name": "S0 门控阶段无任何封包图片请求",
+      "ok": true,
+      "detail": "0 个图片请求 / 0B"
+    },
+    {
+      "name": "S0 门控阶段未加载 staff-core",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S0 一键以柜台演练身份进入后出现双见证表单",
+      "ok": true,
+      "detail": "保持封闭：等待两位不同见证人完成本地确认"
+    },
+    {
+      "name": "S0 进入表单后仍无内件图片",
+      "ok": true,
+      "detail": "无"
+    },
+    {
+      "name": "S1 初始状态保持封闭",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1 初始 contents 隐藏且无缩略图节点",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1 见证前零内件图片请求/字节",
+      "ok": true,
+      "detail": "0 请求 / 0B"
+    },
+    {
+      "name": "S1 两位都点了本地确认后开封按钮可用（交给业务规则裁决）",
+      "ok": true,
+      "detail": "disabled=false"
+    },
+    {
+      "name": "S1 同一见证重复签被明确拦截",
+      "ok": true,
+      "detail": "两位见证人不能为同一人：“W-01 林岚”在两个见证位重复签署无效。袋 LF-014 / 封签 S13 保持封闭，未展示任何内件。"
+    },
+    {
+      "name": "S1 拦截后封袋仍封闭（contents 隐藏、无图片节点）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1 重复签全过程零内件图片响应体",
+      "ok": true,
+      "detail": "responses=0 bytes=0"
+    },
+    {
+      "name": "S1 保管日志记录重复签拦截审计事件",
+      "ok": true,
+      "detail": "{\"id\":\"LF-014\",\"type\":\"seal\",\"at\":\"2026-12-08T16:19:34.139Z\",\"kind\":\"duplicate-reject\",\"bag\":\"LF-014\",\"seal\":\"S13\",\"duplicateName\":\"W-01 林岚\",\"status\":\"同一见证重复签被拦"
+    },
+    {
+      "name": "S1 空见证身份的本地确认被拦截",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S1 无控制台/页面错误、无失败请求",
+      "ok": true,
+      "detail": "{\"ce\":[],\"pe\":[],\"fr\":[]}"
+    },
+    {
+      "name": "S2 同一会话先做重复签：仍被拦截",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2 重复签阶段无图片请求",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2 更正为不同见证人后开封按钮可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S2 四件缩略各发起一次请求（A/B/C/D）",
+      "ok": true,
+      "detail": "/seal/thumb/A.png,/seal/thumb/B.png,/seal/thumb/C.png,/seal/thumb/D.png"
+    },
+    {
+      "name": "S2 缩略响应全部 200 且每张 146B",
+      "ok": true,
+      "detail": "/seal/thumb/A.png:200:146B /seal/thumb/B.png:200:146B /seal/thumb/C.png:200:146B /seal/thumb/D.png:200:146B"
+    },
+    {
+      "name": "S2 缩略字节 SHA-256 与附件一致",
+      "ok": true,
+      "detail": "/seal/thumb/A.png 90eee04628f4 /seal/thumb/B.png 787c1de56a4f /seal/thumb/C.png 59609230f0c4 /seal/thumb/D.png 2adfc42a2a20"
+    },
+    {
+      "name": "S2 进入页面→四预览稳定 累计图片响应体 ≤ 20 KiB（实测 584B = 0.570 KiB）",
+      "ok": true,
+      "detail": "预算 20480B；四张缩略合计 584B"
+    },
+    {
+      "name": "S2 Resource Timing 交叉印证缩略 encodedBodySize=146",
+      "ok": true,
+      "detail": "[{\"path\":\"/seal/thumb/A.png\",\"startTime\":576.9,\"responseEnd\":657.9,\"encodedBodySize\":146,\"decodedBodySize\":146},{\"path\":\"/seal/thumb/B.png\",\"startTime\":577,\"responseEnd\":657.2,\"encodedBodySize\":146,\"decodedBodySize\":146},{\"path\":\"/seal/thumb/D.png\",\"startTime\":577.1,\"responseEnd\":656.3,\"encodedBodySize\":146,\"decodedBodySize\":146},{\"path\":\"/seal/thumb/C.png\",\"startTime\":577.1,\"responseEnd\":658.9,\"encodedBodySize\":146,\"decodedBodySize\":146}]"
+    },
+    {
+      "name": "S2 四缩略渲染尺寸均为 72×54 源尺寸且已 complete",
+      "ok": true,
+      "detail": "A:72x54 B:72x54 C:72x54 D:72x54"
+    },
+    {
+      "name": "S2 缩略可核内容=附件色带标记主色（A赭红/B青蓝/C墨绿/D赭黄，纯色占比100%）",
+      "ok": true,
+      "detail": "A:#b45535@100% B:#196079@100% C:#547c42@100% D:#b6852c@100%"
+    },
+    {
+      "name": "S2 开封后到预览稳定未请求任何原图",
+      "ok": true,
+      "detail": "无原图请求"
+    },
+    {
+      "name": "S2 离开小结展示且含“四件待归属”",
+      "ok": true,
+      "detail": " 办理小结 · 已完成清点并离开 袋号 LF-014 / 封签 S13 已经两位不同见证人开封， 四件缩略标记（A #b45535、B #196079、C #547c42、D #b6852c）均已预览稳定。 本次办理未打开任何完整原图（viewedOriginals = 无）。 四件内物仍为 待归属；开封与离开均不构成领取或归属转移。 返回柜台交接 / 保管历史 →"
+    },
+    {
+      "name": "S2 离开办理不新增任何图片请求（仍只有 4 张缩略）",
+      "ok": true,
+      "detail": "图片请求数 4"
+    },
+    {
+      "name": "S2 页面状态钩子 phase=left 且 viewedOriginals 为空",
+      "ok": true,
+      "detail": "{\"phase\":\"left\",\"viewed\":[]}"
+    },
+    {
+      "name": "S2 保管日志含双不同见证开封事件",
+      "ok": true,
+      "detail": "duplicate-reject: | open:W-01 林岚+W-02 周彻 | leave:W-01 林岚+W-02 周彻"
+    },
+    {
+      "name": "S2 保管日志含“清点后离开（未打开原图）”事件",
+      "ok": true,
+      "detail": "duplicate-reject,open,leave"
+    },
+    {
+      "name": "S2 无控制台/页面错误、无失败请求",
+      "ok": true,
+      "detail": "{\"ce\":[],\"pe\":[],\"fr\":[]}"
+    },
+    {
+      "name": "S3 冷开后四缩略预算同样为 584B",
+      "ok": true,
+      "detail": "584B"
+    },
+    {
+      "name": "S3 点击 C 后仅请求 C 一张原图（无 A/B/D 原图）",
+      "ok": true,
+      "detail": "/seal/photo/C.png"
+    },
+    {
+      "name": "S3 C 原图响应 200 且响应体 57803B",
+      "ok": true,
+      "detail": "200 57803B"
+    },
+    {
+      "name": "S3 C 原图响应体 SHA-256 与附件 photo/C.png 完全一致",
+      "ok": true,
+      "detail": "c067bf60561b77f885f97d81264abfcc7d415b80abca3d6ea58a8f84ca1c50e0"
+    },
+    {
+      "name": "S3 C 源图尺寸为 160×120（naturalWidth/Height）",
+      "ok": true,
+      "detail": "160×120"
+    },
+    {
+      "name": "S3 浏览器实际解码像素指纹与附件 C 一致（FNV-1a/RGB）",
+      "ok": true,
+      "detail": "browser={\"w\":160,\"h\":120,\"fnv1aRgb\":849415901,\"avg\":[127,128,127],\"distinct\":19187,\"rendered\":{\"w\":560,\"h\":421},\"dialogOpen\":true} golden={\"w\":160,\"h\":120,\"fnv1aRgb\":849415901,\"avg\":[127,128,127],\"distinct\":19187}"
+    },
+    {
+      "name": "S3 Resource Timing 印证 C encodedBodySize=57803",
+      "ok": true,
+      "detail": "[{\"startTime\":1112.5,\"responseEnd\":1133.3,\"encodedBodySize\":57803,\"decodedBodySize\":57803}]"
+    },
+    {
+      "name": "S3 C 对话框处于打开且图片有渲染几何",
+      "ok": true,
+      "detail": "{\"w\":560,\"h\":421}"
+    },
+    {
+      "name": "S3 顶部封签标识由 S13 更新为 S14（袋号 LF-014 不变）",
+      "ok": true,
+      "detail": "seal=S14 bag=LF-014"
+    },
+    {
+      "name": "S3 重封小结含 S14 与四件待归属、且声明不产生领取权",
+      "ok": true,
+      "detail": " 已重封 · 封签 S14 袋号 LF-014 ：封签由 S13 更换为 S14 （两位见证人清点确认后执行重封）。 开封见证：见证1 W-01 林岚 + 见证2 W-02 周彻。 四件内物归属：A（#b45535 · 待归属）、B（#196079 · 待归属）、C（#547c42 · 待归属）、D（#b6852c · 待归属） —— 全部仍为 待归属。 LF-014 的开封（S13）与重封（S14）都只是见证/保管动作， 不代表任何人有权领走；本视图不提供领取或出库操作，归属以柜台“已确认接收”记录为准。 查看柜"
+    },
+    {
+      "name": "S3 重封后清点区收起",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S3 页面不存在领取/认领/出库类操作按钮",
+      "ok": true,
+      "detail": "无"
+    },
+    {
+      "name": "S3 保管日志含 C 核原图事件（160×120/57803B）",
+      "ok": true,
+      "detail": "{\"item\":\"C\",\"w\":160,\"h\":120,\"bytes\":57803}"
+    },
+    {
+      "name": "S3 保管日志含重封事件 S13→S14 且四件均为待归属",
+      "ok": true,
+      "detail": "{\"old\":\"S13\",\"new\":\"S14\",\"items\":[{\"id\":\"A\",\"marker\":\"#b45535\",\"attribution\":\"待归属\"},{\"id\":\"B\",\"marker\":\"#196079\",\"attribution\":\"待归属\"},{\"id\":\"C\",\"marker\":\"#547c42\",\"attribution\":\"待归属\"},{\"id\":\"D\",\"marker\":\"#b6852c\",\"attribution\":\"待归属\"}]}"
+    },
+    {
+      "name": "S3 刷新后恢复“已重封 S14 · 四件待归属”事实",
+      "ok": true,
+      "detail": " 案件状态已从保管记录恢复 袋号 LF-014 ：封签由 S13 更换为 S14 （刷新/重开页面后依据只追加保管日志恢复）。 开封见证：见证1 W-01 林岚 + 见证2 W-02 周彻。 四件内物归属：A（#b45535 · 待归属）、B（#196079 · 待归属）、C（#547c42 · 待归属）、D（#b6852c · 待归属） —— 全部仍为 待归属。 LF-014 的开封（S13）与重封（S14）都只是见证/保管动作， 不代表任何人有权领走；本视图不提供领取或出库操作，归属以柜台“已确认接收”记录为准"
+    },
+    {
+      "name": "S3 刷新后保管记录列出 开封/核C/重封 三类事件",
+      "ok": true,
+      "detail": "[2026-12-08 16:19:36] 封包见证开封 · 袋 LF-014 · 封签 S13 · 两位不同见证人：见证1 W-01 林岚 + 见证2 W-02 周彻（开封后展示四件缩略，内物待归属） || [2026-12-08 16:19:36] 核原图 · 袋 LF-014 · 封签 S13 · 仅打开内件 C 完整原图（160×120，57803B） || [2026-12-08 16:19:36] 重封 · 袋 LF-014 · S13 → S14 · 四件（A:待归属、B:待归属、C:待归属、D:待归属）仍待归属；开封/重封均不产生领取权"
+    },
+    {
+      "name": "S3 柜台保管历史（inventory 指引加载后）含封包 S13/S14 与待归属记录",
+      "ok": true,
+      "detail": "封包见证开封 · 袋 LF-014 · 封签 S13 · 两位不同见证人：见证1 W-01 林岚 + 见证2 W-02 周彻（开封后展示四件缩略，内物待归属） | 核原图 · 袋 LF-014 · 封签 S13 · 仅打开内件 C 完整原图（160×120，57803B） | 重封 · 袋 LF-014 · S13 → S14 · 四件（A:待归属、B:待归属、C:待归属、D:待归属）仍待归属；开封/重封均不产生领取权"
+    },
+    {
+      "name": "S3 无控制台/页面错误、无失败请求",
+      "ok": true,
+      "detail": "{\"ce\":[],\"pe\":[],\"fr\":[]}"
+    }
+  ],
+  "allPassed": true
+}

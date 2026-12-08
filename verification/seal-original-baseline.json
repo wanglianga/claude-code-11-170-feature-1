@@ -1,0 +1,168 @@
+{
+  "question": "170-1 封包见证 · 附件原始反例基线",
+  "generatedAt": "2026-12-08T15:58:32.256Z",
+  "fixtureDist": "/tmp/fixture2/dist",
+  "fixtureLab": "/tmp/fixture2/lab.py",
+  "site": "http://127.0.0.1:35895",
+  "scenario": "附件 dist/app.js 原始实现：冷开即 fetch /photo/C.png；同见证被拒；两不同见证开封时四张 160x120 原图齐发；点 C 再开原图；重封仅改文案。",
+  "duplicateRejectText": "需要两名不同见证",
+  "duplicateStageImageResponses": 1,
+  "resealText": "已重封 S14 · 4 件待归属",
+  "phases": [
+    {
+      "label": "page-loaded-and-prefetch-settled",
+      "ms": 681
+    },
+    {
+      "label": "duplicate-rejected",
+      "ms": 890
+    },
+    {
+      "label": "four-original-previews-stable",
+      "ms": 1506
+    },
+    {
+      "label": "c-original-dialog",
+      "ms": 1908
+    },
+    {
+      "label": "c-dialog-closed",
+      "ms": 2001
+    },
+    {
+      "label": "resealed-s14",
+      "ms": 2037
+    }
+  ],
+  "requestTimeline": [
+    {
+      "ms": 14,
+      "method": "GET",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "ms": 63,
+      "method": "GET",
+      "path": "/app.js",
+      "type": "script"
+    },
+    {
+      "ms": 76,
+      "method": "GET",
+      "path": "/photo/C.png",
+      "type": "fetch"
+    },
+    {
+      "ms": 981,
+      "method": "GET",
+      "path": "/photo/A.png",
+      "type": "image"
+    },
+    {
+      "ms": 981,
+      "method": "GET",
+      "path": "/photo/B.png",
+      "type": "image"
+    },
+    {
+      "ms": 981,
+      "method": "GET",
+      "path": "/photo/C.png",
+      "type": "image"
+    },
+    {
+      "ms": 981,
+      "method": "GET",
+      "path": "/photo/D.png",
+      "type": "image"
+    }
+  ],
+  "imageResponses": [
+    {
+      "path": "/photo/C.png",
+      "status": 200,
+      "rtype": "fetch",
+      "contentLength": 57803,
+      "bodyBytes": 57803,
+      "sha256": null,
+      "error": "response.body: Target page, context or browser has been closed"
+    },
+    {
+      "path": "/photo/C.png",
+      "status": 200,
+      "rtype": "image",
+      "contentLength": 57803,
+      "bodyBytes": 57803,
+      "sha256": "c067bf60561b77f885f97d81264abfcc7d415b80abca3d6ea58a8f84ca1c50e0"
+    },
+    {
+      "path": "/photo/B.png",
+      "status": 200,
+      "rtype": "image",
+      "contentLength": 57803,
+      "bodyBytes": 57803,
+      "sha256": "c20fa9b9e855b667bb8a8c3d457fbde8696497961eedc150ae89a6b8a3aa8f94"
+    },
+    {
+      "path": "/photo/A.png",
+      "status": 200,
+      "rtype": "image",
+      "contentLength": 57803,
+      "bodyBytes": 57803,
+      "sha256": "d96b4aec24f397ac0472432401238ee8251289501c64b7b9e6603969f5a35d1f"
+    },
+    {
+      "path": "/photo/D.png",
+      "status": 200,
+      "rtype": "image",
+      "contentLength": 57803,
+      "bodyBytes": 57803,
+      "sha256": "66b1ee25f9df3361accacf200c4aa2e945088927a7f323d7cd7d615a72cfc3c5"
+    }
+  ],
+  "countByPath": {
+    "/photo/C.png": 2,
+    "/photo/B.png": 1,
+    "/photo/A.png": 1,
+    "/photo/D.png": 1
+  },
+  "preWitnessImageResponses": [
+    {
+      "path": "/photo/C.png",
+      "status": 200,
+      "rtype": "fetch",
+      "contentLength": 57803,
+      "bodyBytes": 0,
+      "sha256": null
+    }
+  ],
+  "preWitnessImageBodyBytes": 57803,
+  "openBatchImageBodyBytes": 231212,
+  "coldToFourStableImageBodyBytes": 289015,
+  "cPhotoResponseCountByEnd": 2,
+  "totalImageLikeBodyBytes": 289015,
+  "pinChecks": [
+    {
+      "path": "/photo/C.png",
+      "shaOk": true,
+      "sha256": "c067bf60561b77f885f97d81264abfcc7d415b80abca3d6ea58a8f84ca1c50e0"
+    },
+    {
+      "path": "/photo/B.png",
+      "shaOk": true,
+      "sha256": "c20fa9b9e855b667bb8a8c3d457fbde8696497961eedc150ae89a6b8a3aa8f94"
+    },
+    {
+      "path": "/photo/A.png",
+      "shaOk": true,
+      "sha256": "d96b4aec24f397ac0472432401238ee8251289501c64b7b9e6603969f5a35d1f"
+    },
+    {
+      "path": "/photo/D.png",
+      "shaOk": true,
+      "sha256": "66b1ee25f9df3361accacf200c4aa2e945088927a7f323d7cd7d615a72cfc3c5"
+    }
+  ],
+  "conclusion": "原始实现把内件原图当作清点缩略：见证完成前脚本顶层 fetch 了 C 原图（57803B 预取）；开封瞬间四张 160×120 原图（每张 57803B，合计 231212B）同时占用柜台链路；点击 C 又重复请求 C 原图。正确做法是见证通过后只加载 4 张 146B 纯色标记缩略（合计 584B），原图仅在点击本件时按需加载一张。"
+}

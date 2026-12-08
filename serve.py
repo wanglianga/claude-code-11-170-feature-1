@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""修订版发布静态服务。
+"""发布版静态服务。
 
 在题目附件 lab.py 的语义之上构建：
-  * 读取站点根目录 lab.json 的 delay_ms / headers 清单（同一套资产、同一份延迟配置）；
+  * 读取站点根目录 lab.json 的 delay_ms / headers 清单（同一套基础资产、同一份延迟配置）；
+  * 若存在 seal-lab.json（170-1 封包见证图片的延迟清单，路径带 /seal/ 前缀），
+    将其 delay_ms / headers 合并进同一清单，延迟与附件 fixture 的 lab.json 语义一致；
   * 全部响应 Cache-Control: no-store（配合空缓存冷开测量）；
   * 文本类资源在客户端声明 Accept-Encoding: gzip 时以 gzip 内容编码发送，
-    使“脚本响应体压缩后字节”在浏览器 Resource Timing（encodedBodySize）中可直接读取。
+    使“脚本响应体压缩后字节”在浏览器 Resource Timing（encodedBodySize）中可直接读取；
+    PNG 图片不做压缩，响应体字节即源文件字节（便于 20 KiB 图片预算核对）。
 
 用法：
   python3 serve.py [dist目录] [--host 127.0.0.1] [--port 0]
@@ -25,10 +28,21 @@ import time
 GZIP_SUFFIXES = {".js", ".html", ".css", ".txt", ".json", ".svg", ".xml"}
 
 
+def load_manifest(root: Path) -> dict:
+    manifest = json.loads((root / "lab.json").read_text(encoding="utf-8"))
+    seal_manifest_path = root / "seal-lab.json"
+    if seal_manifest_path.is_file():
+        seal_manifest = json.loads(seal_manifest_path.read_text(encoding="utf-8"))
+        for key in ("delay_ms", "headers"):
+            manifest.setdefault(key, {})
+            manifest[key].update(seal_manifest.get(key, {}))
+    return manifest
+
+
 @contextmanager
 def hosting(root, host="127.0.0.1", port=0):
     root = Path(root).resolve()
-    manifest = json.loads((root / "lab.json").read_text(encoding="utf-8"))
+    manifest = load_manifest(root)
 
     class Handler(SimpleHTTPRequestHandler):
         def __init__(self, *args):

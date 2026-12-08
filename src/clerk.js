@@ -1,6 +1,7 @@
 // 柜台入口：本地角色模拟（sessionStorage.user='clerk'）通过后动态加载柜台核心；
 // 交接/保管指引数据（handover.js / inventory.js）只在对应操作时按需动态导入。
 // 游客会话不加载任何柜台资产。
+// 170-1：柜台工具栏新增“封包见证”入口，进入独立的 /seal.html（同一柜台身份、同一份保管日志）。
 const app = document.querySelector('#app');
 const user = sessionStorage.getItem('user') || 'public';
 
@@ -15,11 +16,14 @@ function drawDesk(app, core) {
   const ID = 'LF-014';
   app.innerHTML = '<h1>柜台交接</h1><output></output>'
     + '<button id=verify>核实际原站</button><button id=go>移交到 West</button>'
-    + '<button id=recv>确认接收</button><button id=hist>打开保管历史</button><article></article>';
+    + '<button id=recv>确认接收</button><button id=hist>打开保管历史</button>'
+    + '<button id=seal>封包见证 LF-014 / S13</button><article></article>';
   const out = app.querySelector('output');
   const pane = app.querySelector('article');
   const refresh = () => core.output(out, ID + ' · ' + core.custody(ID).actualStation);
   refresh();
+
+  app.querySelector('#seal').onclick = () => { location.href = '/seal.html'; };
 
   app.querySelector('#verify').onclick = () => {
     const view = core.custody(ID);
@@ -58,8 +62,8 @@ function drawDesk(app, core) {
     pane.textContent = row.code + ' ' + row.text;
     for (const e of core.history(ID)) {
       const line = document.createElement('p');
-      line.dataset.event = e.id;
-      line.textContent = [e.id, e.from, e.to, e.status].join(' · ');
+      line.dataset.event = e.eventId || (e.type === 'seal' ? `seal-${e.kind}-${e.at}` : e.id);
+      line.textContent = core.describeEvent(e);              // 交接事件保持原格式；封包事件为中文记录
       pane.append(line);
     }
     window.lastActionMs = performance.now() - start;
